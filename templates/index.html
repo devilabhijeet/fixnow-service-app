@@ -1,21 +1,11 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="card">
-  <h2>Book a Technician</h2>
-  <div class="services">
-    <span>AC Repair</span><span>Washing Machine</span><span>Refrigerator</span>
-    <span>Fan</span><span>Plumbing</span><span>CCTV</span><span>TV</span><span>Electrician</span>
-  </div>
-  <form method="post" action="/book">
-    <label>Your Name</label>
-    <input type="text" name="name" required>
-    <label>Phone</label>
-    <input type="text" name="phone" required pattern="[0-9]{10}" title="10 digit number">
-    <label>Address</label>
-    <textarea name="address" rows="2" required></textarea>
-    <label>Describe your problem</label>
-    <textarea name="complaint" rows="3" required placeholder="e.g. AC is not cooling, water dripping"></textarea>
-    <button type="submit">Book Now</button>
-  </form>
-</div>
+{% extends "base.html" %}{% block content %}
+{% if msg %}<div class="note">{{ msg }}</div>{% endif %}
+<div class="hero"><h1>Ghar ka har repair, ek click mein</h1><p>AI problem pehchane, aap technician book karo aur ticket track karo.</p><br><a class="btn" href="/book">Book Technician</a></div>
+<h3>Service availability check (Jharkhand)</h3>
+<select id="c"><option value="">City chuno</option>{% for c in CITIES %}<option value="{{ CITIES[c] }}">{{ c }}</option>{% endfor %}</select>
+<input id="p" placeholder="Pin code" maxlength="6"><button onclick="$('r').textContent=$('c').value&&$('c').value==$('p').value?'✅ Service available':'❌ Is pin code par service available nahi'">Check</button><p id="r"></p>
+<div class="grid">{% for k,s in SERVICES.items() %}<details class="card"><summary>{{ s[1] }} {{ s[0] }}</summary>
+<form action="/book"><input type="hidden" name="service" value="{{ k }}"><select name="type">{% for t in TYPES %}<option value="{{ t }}">{{ t }}: ₹{{ s[2][loop.index0] }}</option>{% endfor %}</select>
+<p><b>Parts</b></p>{% for n,v in s[3].items() %}<p>{{ n }}: ₹{{ v }}</p>{% endfor %}<button>Book</button></form></details>{% endfor %}</div>
+<div class="grid"><div class="card">1. Book karo</div><div class="card">2. Technician assign hoga</div><div class="card">3. Fix, phir feedback</div></div>
 {% endblock %}
