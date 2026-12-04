@@ -1,32 +1,7 @@
-{% extends "base.html" %}
-{% block content %}
-<h2>All Bookings</h2>
-<div class="table-wrap">
-<table>
-  <tr>
-    <th>ID</th><th>Customer</th><th>Phone</th><th>Problem</th>
-    <th>Service</th><th>Technician</th><th>Status</th>
-  </tr>
-  {% for r in rows %}
-  <tr>
-    <td>{{ r.id }}</td>
-    <td>{{ r.name }}</td>
-    <td>{{ r.phone }}</td>
-    <td>{{ r.complaint }}</td>
-    <td><span class="tag">{{ r.category }}</span></td>
-    <td>{{ r.tech_name or "-" }}</td>
-    <td>
-      <form method="post" action="/admin/status/{{ r.id }}" style="display:flex;gap:6px;">
-        <select name="status">
-          {% for s in statuses %}
-          <option value="{{ s }}" {% if s == r.status %}selected{% endif %}>{{ s }}</option>
-          {% endfor %}
-        </select>
-        <button type="submit" style="margin:0;padding:6px 12px;">Save</button>
-      </form>
-    </td>
-  </tr>
-  {% endfor %}
-</table>
-</div>
-{% endblock %}
+{% extends "base.html" %}{% block content %}<h2>All Tickets</h2>
+{% for r in rows %}<form class="card" method="post"><b>{{ r.code }} · {{ r.name }} · {{ r.phone }}</b><p>{{ r.city }} {{ r.pin }}, {{ r.address }}</p><p>{{ SERVICES[r.service][0] }} / {{ r.type }} / {{ r.priority }}: {{ r.problem }}</p><p>Parts: {{ r.parts or '-' }} · ₹{{ r.price }} · Preferred {{ r.slot }}</p>
+{% if r.rating %}<p>Feedback {{ r.rating }}/5 (AI: {{ r.mood }}) {{ r.feedback }}</p>{% endif %}<input type="hidden" name="id" value="{{ r.id }}">
+<select name="status">{% for s in STATUSES %}<option {% if s==r.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+<input name="tech" placeholder="Technician naam" value="{{ r.tech }}"><input name="tech_phone" placeholder="Technician phone" value="{{ r.tech_phone }}">
+<label>Visit time</label><input type="datetime-local" name="visit" value="{{ r.visit }}"><label>Expected fix time</label><input type="datetime-local" name="fix" value="{{ r.fix }}"><label>Extra charges ₹</label><input type="number" min="0" name="extra" value="{{ r.extra }}"><button>Save</button></form>{% else %}<p>Koi ticket nahi.</p>{% endfor %}
+<h2>Complaints</h2>{% for c in complaints %}<div class="card"><b>{{ c.kind }}</b> {{ c.ticket }} · {{ c.phone }} · {{ c.email }}<p>{{ c.detail }}</p></div>{% else %}<p>Koi complaint nahi.</p>{% endfor %}{% endblock %}
