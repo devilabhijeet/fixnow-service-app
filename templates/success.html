@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Booking Confirmed #{{ b.id }}</h2>
+  <p>Detected service: <span class="tag">{{ b.category }}</span></p>
+  <p>Status: <strong>{{ b.status }}</strong></p>
+  {% if b.tech_name %}
+    <p>Technician: <strong>{{ b.tech_name }}</strong> ({{ b.tech_phone }})</p>
+  {% else %}
+    <p>Abhi koi technician free nahi hai, jaldi assign hoga.</p>
+  {% endif %}
+  <p>Problem: {{ b.complaint }}</p>
+  <a href="/"><button>Book Another</button></a>
+</div>
+{% endblock %}
