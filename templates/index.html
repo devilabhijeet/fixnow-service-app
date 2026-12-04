@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Book a Technician</h2>
+  <div class="services">
+    <span>AC Repair</span><span>Washing Machine</span><span>Refrigerator</span>
+    <span>Fan</span><span>Plumbing</span><span>CCTV</span><span>TV</span><span>Electrician</span>
+  </div>
+  <form method="post" action="/book">
+    <label>Your Name</label>
+    <input type="text" name="name" required>
+    <label>Phone</label>
+    <input type="text" name="phone" required pattern="[0-9]{10}" title="10 digit number">
+    <label>Address</label>
+    <textarea name="address" rows="2" required></textarea>
+    <label>Describe your problem</label>
+    <textarea name="complaint" rows="3" required placeholder="e.g. AC is not cooling, water dripping"></textarea>
+    <button type="submit">Book Now</button>
+  </form>
+</div>
+{% endblock %}
