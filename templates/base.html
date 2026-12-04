@@ -1,38 +1,37 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FixNow - Home Service</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #222; }
-    header { background: #1e63d6; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
-    header a { color: #fff; text-decoration: none; margin-left: 16px; }
-    header h1 { margin: 0; font-size: 22px; }
-    .container { max-width: 900px; margin: 24px auto; padding: 0 16px; }
-    .card { background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
-    label { display: block; margin: 12px 0 4px; font-weight: bold; }
-    input, textarea, select { width: 100%; padding: 10px; border: 1px solid #bbb; border-radius: 6px; font-size: 15px; }
-    button { background: #1e63d6; color: #fff; border: 0; padding: 10px 20px; border-radius: 6px; font-size: 15px; cursor: pointer; margin-top: 16px; }
-    table { width: 100%; border-collapse: collapse; background: #fff; }
-    th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; font-size: 14px; }
-    th { background: #eaf0fb; }
-    .tag { background: #eaf0fb; padding: 3px 8px; border-radius: 12px; font-size: 13px; }
-    .services span { display: inline-block; background: #eaf0fb; margin: 3px; padding: 4px 10px; border-radius: 12px; font-size: 13px; }
-    .table-wrap { overflow-x: auto; }
-  </style>
-</head>
-<body>
-  <header>
-    <h1>FixNow</h1>
-    <nav>
-      <a href="/">Book Service</a>
-      <a href="/admin">Admin</a>
-    </nav>
-  </header>
-  <div class="container">
-    {% block content %}{% endblock %}
-  </div>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FixNow</title><style>
+*{box-sizing:border-box;margin:0}body{font-family:system-ui,sans-serif;background:#0b1020;color:#e8ebf7;line-height:1.5}
+nav{display:flex;gap:18px;align-items:center;padding:16px 5%;border-bottom:1px solid #263056;flex-wrap:wrap}nav b{font-size:22px;margin-right:auto}
+a{color:#8fd8ff;text-decoration:none}main{max-width:1000px;margin:auto;padding:24px 16px 120px}
+.hero{text-align:center;padding:40px 0}.hero h1{font-size:clamp(30px,6vw,52px);background:linear-gradient(90deg,#38bdf8,#a78bfa);-webkit-background-clip:text;color:transparent}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:20px 0}
+.card{background:#141b33;border:1px solid #263056;border-radius:16px;padding:20px;margin-bottom:12px}
+summary{cursor:pointer;font-size:19px;font-weight:600}
+input,select,textarea{width:100%;padding:11px;margin:5px 0 12px;border-radius:9px;border:1px solid #354170;background:#0e142a;color:#fff;font:inherit}
+input[type=checkbox]{width:auto;margin-right:8px}
+button,.btn{background:linear-gradient(90deg,#0ea5e9,#7c3aed);color:#fff;border:0;border-radius:9px;padding:11px 18px;font:inherit;cursor:pointer;display:inline-block}
+.note{background:#332a12;border-radius:9px;padding:10px;margin:10px 0}.on{color:#4ade80}.off{color:#7c86ad}
+.side{position:fixed;right:0;top:45%;writing-mode:vertical-rl;border-radius:9px 0 0 9px;background:#e11d48}
+.fab{position:fixed;right:16px;bottom:16px;border-radius:30px}
+.pop{display:none;position:fixed;right:12px;bottom:72px;width:min(340px,92vw);max-height:75vh;overflow:auto;z-index:5}.pop.open{display:block}
+</style></head><body>
+<nav><b>⚡ FixNow</b><a href="/">Home</a><a href="/book">Book</a><a href="/track">Track</a></nav>
+<main>{% block content %}{% endblock %}</main>
+<button class="side" onclick="toggle('comp')">Complaint</button>
+<button class="fab" onclick="toggle('bot')">🎙️ Assistant</button>
+<form class="card pop" id="comp" method="post" action="/complaint"><h3>Complaint</h3>
+<select name="kind"><option>Overcharging</option><option>Technician behaviour</option><option>Other</option></select>
+<input name="ticket" placeholder="Ticket ID (optional)"><input name="phone" placeholder="Mobile number" pattern="[6-9][0-9]{9}" required>
+<input name="email" type="email" placeholder="Email ID" required><textarea name="detail" placeholder="Kya hua?" required></textarea><button>Submit</button></form>
+<div class="card pop" id="bot"><h3>FixNow Assistant</h3><div id="log">Namaste! Apni problem likho ya mic dabao.</div>
+<input id="q" placeholder="Yahan likho" onkeydown="if(event.key=='Enter')ask()"><button onclick="ask()">Send</button> <button onclick="mic()">🎤</button></div>
+<script>
+const $=i=>document.getElementById(i);
+function toggle(i){['comp','bot'].forEach(x=>$(x).classList.toggle('open',x==i&&!$(x).classList.contains('open')))}
+async function post(u,q){return (await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})})).json()}
+function line(t){const p=document.createElement('p');p.textContent=t;$('log').appendChild(p);return p}
+async function ask(){const q=$('q').value.trim();if(!q)return;$('q').value='';line('Aap: '+q);const r=await post('/assistant',q);const p=line(r.a);
+if(r.service){const a=document.createElement('a');a.href='/book?service='+r.service;a.textContent=' Book karo →';p.appendChild(a)}}
+function mic(){const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S)return line('Is browser mein voice support nahi hai.');
+const r=new S();r.lang='hi-IN';r.onresult=e=>{$('q').value=e.results[0][0].transcript;ask()};r.start()}
+</script></body></html>
