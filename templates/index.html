@@ -31,7 +31,7 @@ main{max-width:1140px}
 <p class="lead">Book a technician for your appliances, see the price estimate upfront and track your ticket online.</p><a class="btn" href="/book">Book Technician</a></div>
 <form class="card" action="/book"><h3>Find service in your area</h3><label>State</label><select name="state" id="state" required></select>
 <label>City / District</label><select name="city" id="city" required></select><button>Continue</button></form></section>
-<div class="stats"><div><b>{{ SERVICES|length }}</b>Services</div><div><b>{{ STATES|length }}</b>States</div><div><b>{{ TYPES|length }}</b>Work types</div></div>
+<div class="stats"><div><b>{{ SERVICES|length }}</b>Services</div><div><b>{{ STATES|length }}</b>States &amp; UTs</div><div><b>{{ TYPES|length }}</b>Work types</div></div>
 <h2 class="title">Our Services</h2>
 <div class="svc">{% for k,s in SERVICES.items() %}<details><summary>
 <div class="pic" style="background:linear-gradient(135deg,{{ BG[k] }})"><svg viewBox="0 0 200 120" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">{{ ART[k]|safe }}</svg>
