@@ -48,7 +48,16 @@ STATES = {
  "Uttar Pradesh": "Lucknow,Kanpur Nagar,Varanasi,Prayagraj,Agra,Meerut,Ghaziabad,Gautam Buddha Nagar,Gorakhpur,Bareilly,Aligarh,Moradabad,Jhansi,Ayodhya,Mathura".split(","),
  "Uttarakhand": "Dehradun,Haridwar,Nainital,Udham Singh Nagar,Almora,Pauri Garhwal,Tehri Garhwal,Chamoli,Pithoragarh,Uttarkashi,Rudraprayag,Bageshwar,Champawat".split(","),
  "West Bengal": "Kolkata,Howrah,Hooghly,Paschim Bardhaman,Purba Bardhaman,North 24 Parganas,South 24 Parganas,Nadia,Murshidabad,Darjeeling,Purulia,Birbhum,Malda,Jalpaiguri,Bankura".split(","),
+ "Andaman and Nicobar Islands": "South Andaman,North and Middle Andaman,Nicobar".split(","),
+ "Chandigarh": "Chandigarh".split(","),
+ "Dadra and Nagar Haveli and Daman and Diu": "Dadra and Nagar Haveli,Daman,Diu".split(","),
+ "Delhi": "Central Delhi,New Delhi,East Delhi,West Delhi,North Delhi,South Delhi,North East Delhi,North West Delhi,South East Delhi,South West Delhi,Old Delhi,Dwarka,Rohini,Saket,Karol Bagh,Lajpat Nagar,Janakpuri,Pitampura,Shahdara,Narela".split(","),
+ "Jammu and Kashmir": "Jammu,Srinagar,Anantnag,Baramulla,Budgam,Kathua,Udhampur,Pulwama,Kupwara,Rajouri,Poonch,Doda,Samba,Reasi,Kulgam".split(","),
+ "Ladakh": "Leh,Kargil".split(","),
+ "Lakshadweep": "Kavaratti,Agatti,Andrott,Minicoy,Amini".split(","),
+ "Puducherry": "Puducherry,Karaikal,Mahe,Yanam".split(","),
 }
+STATES = dict(sorted(STATES.items()))
 STATUSES = ["Registered", "Technician Assigned", "On the Way", "In Progress", "Closed"]
 
 def db():
