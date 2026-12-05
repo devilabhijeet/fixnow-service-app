@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block content %}<h2>All Tickets</h2>
-{% for r in rows %}<form class="card" method="post"><b>{{ r.code }} · {{ r.name }} · {{ r.phone }}</b><p>{{ r.city }} {{ r.pin }}, {{ r.address }}</p><p>{{ SERVICES[r.service][0] }} / {{ r.type }} / {{ r.priority }}: {{ r.problem }}</p><p>Parts: {{ r.parts or '-' }} · ₹{{ r.price }} · Preferred {{ r.slot }}</p>
+{% for r in rows %}<form class="card" method="post"><b>{{ r.code }} · {{ r.name }} · {{ r.phone }}</b><p>{{ r.city }}, {{ r.state }}, {{ r.address }}</p><p>{{ SERVICES[r.service][0] }} / {{ r.type }} / {{ r.priority }}: {{ r.problem }}</p><p>Parts: {{ r.parts or '-' }} · ₹{{ r.price }} · Preferred {{ r.slot }}</p>
 {% if r.rating %}<p>Feedback {{ r.rating }}/5 (AI: {{ r.mood }}) {{ r.feedback }}</p>{% endif %}<input type="hidden" name="id" value="{{ r.id }}">
 <select name="status">{% for s in STATUSES %}<option {% if s==r.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
 <input name="tech" placeholder="Technician naam" value="{{ r.tech }}"><input name="tech_phone" placeholder="Technician phone" value="{{ r.tech_phone }}">
