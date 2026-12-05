@@ -2,7 +2,7 @@ import os, sqlite3, secrets
 from datetime import datetime, timezone, timedelta
 from urllib.parse import urlparse
 from flask import Flask, render_template, request, redirect, url_for, g, abort, jsonify, Response
-import ml
+import ml, fair
 
 app = Flask(__name__)
 DB = os.environ.get("DB_PATH", "fixnow.db")
@@ -80,6 +80,20 @@ def log(code, status):
     now = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%d %b %Y, %I:%M %p")
     db().execute("insert into history values(?,?,?)", (code, status, now))
 
+def closed_times():
+    return dict(db().execute("select ticket, at from history where status='Closed' order by rowid").fetchall())
+
+def tech_key(t): return (t["tech_phone"] or t["tech"]).strip().lower()
+
+def trust_scores():
+    groups = {}
+    for t in db().execute("select * from tickets where tech != ''").fetchall():
+        groups.setdefault(tech_key(t), []).append(t)
+    comp, closed = db().execute("select * from complaints").fetchall(), closed_times()
+    return {k: (v[-1]["tech"], fair.trust(v, comp, closed, SERVICES)) for k, v in groups.items()}
+
+def check_bill(t): return fair.bill(t["price"], t["extra"], SERVICES[t["service"]][3].values())
+
 def valid_phone(p): return len(p) == 10 and p.isdigit() and p[0] in "6789"
 
 @app.route("/")
@@ -100,7 +114,7 @@ def book():
             parts = [p for p in f.getlist("parts") if p in s[3]]
             v.update(code="FX" + secrets.token_hex(3).upper(), parts=", ".join(parts),
                      price=s[2][TYPES.index(v["type"])] + sum(s[3][p] for p in parts),
-                     priority=ml.urgency.predict(v["problem"])[0] or "Normal")
+                     priority="High" if fair.danger(v["problem"]) else ml.urgency.predict(v["problem"])[0] or "Normal")
             db().execute(f"insert into tickets({','.join(v)}) values({','.join(':'+k for k in v)})", v); log(v["code"], "Registered"); db().commit()
             return redirect(url_for("ticket", code=v["code"], phone=v["phone"]))
     return render_template("book.html", error=error, f=f, pick=f.get("service") or request.args.get("service", "ac"))
@@ -113,7 +127,11 @@ def ticket():
     code, phone = request.args.get("code", ""), request.args.get("phone", "")
     t = find(code, phone) if code else None
     times = dict(db().execute("select status, at from history where ticket=? order by rowid", (t["code"],)).fetchall()) if t else {}
-    return render_template("ticket.html", times=times, t=t, searched=bool(code))
+    info = {}
+    if t:
+        info = dict(fairness=check_bill(t), warning=fair.danger(t["problem"], t["service"]),
+                    trust=trust_scores().get(tech_key(t), (None, None))[1] if t["tech"] else None)
+    return render_template("ticket.html", **info, times=times, t=t, searched=bool(code))
 
 @app.post("/feedback")
 def feedback():
@@ -150,7 +168,7 @@ def assistant():
 def suggest():
     q = str((request.get_json(silent=True) or {}).get("q", ""))[:500]
     key, conf = ml.service.predict(q)
-    return jsonify(service=key, conf=conf, priority=ml.urgency.predict(q)[0] or "Normal")
+    return jsonify(service=key, conf=conf, warning=fair.danger(q, key), priority="High" if fair.danger(q) else ml.urgency.predict(q)[0] or "Normal")
 
 @app.route("/admin", methods=["GET", "POST"])
 def admin():
@@ -172,8 +190,30 @@ def admin():
         if status != old["status"]: log(old["code"], status)
         db().commit()
         return redirect(url_for("admin"))
-    return render_template("admin.html", rows=db().execute("select * from tickets order by id desc").fetchall(),
+    return render_template("admin.html", scores=trust_scores(), check_bill=check_bill, rows=db().execute("select * from tickets order by id desc").fetchall(),
         complaints=db().execute("select * from complaints order by id desc").fetchall())
+
+@app.route("/advisor")
+def advisor():
+    a, result, error = request.args, None, None
+    if a:
+        key, age, cost, n = a.get("service"), a.get("age", type=int), a.get("cost", type=int), a.get("breakdowns", type=int)
+        if key in fair.NEW and all(x is not None and 0 <= x <= 1000000 for x in (age, cost, n)):
+            result = fair.advise(key, age, cost, n)
+        else: error = "Enter valid numbers in all fields."
+    return render_template("advisor.html", result=result, error=error, items=fair.NEW)
+
+@app.route("/health")
+def health():
+    phone, codes = request.args.get("phone", "").strip(), request.args.get("codes", "")
+    cards, closed = [], closed_times()
+    now = datetime.now(timezone(timedelta(hours=5, minutes=30))).replace(tzinfo=None)
+    for code in dict.fromkeys(c.strip().upper() for c in codes.split(",")[:10] if c.strip()):
+        t = find(code, phone)
+        if t:
+            due = fair.next_service(t["service"], closed[code], now) if t["status"] == "Closed" and code in closed else None
+            cards.append((t, due))
+    return render_template("health.html", cards=cards, searched=bool(codes))
 
 if __name__ == "__main__":
     app.run()
