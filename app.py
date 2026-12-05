@@ -18,10 +18,13 @@ SERVICES = {
  "plumbing": ("Plumbing", "🚿", (199, 349, 449), {"Tap": 350, "Flush kit": 600, "Pipe fitting": 200}),
 }
 TYPES = ["Service", "Repair", "Installation"]
-CITIES = {"Ranchi":"834001","Jamshedpur":"831001","Dhanbad":"826001","Bokaro Steel City":"827001","Deoghar":"814112",
- "Hazaribagh":"825301","Giridih":"815301","Ramgarh":"829122","Medininagar":"822101","Chaibasa":"833201",
- "Dumka":"814101","Sahibganj":"816109","Pakur":"816107","Godda":"814133","Koderma":"825410","Chatra":"825401",
- "Gumla":"835207","Lohardaga":"835302","Simdega":"835223","Ghatshila":"832303"}
+STATES = {
+ "Jharkhand": "Bokaro,Chatra,Deoghar,Dhanbad,Dumka,East Singhbhum,Garhwa,Giridih,Godda,Gumla,Hazaribagh,Jamtara,Khunti,Koderma,Latehar,Lohardaga,Pakur,Palamu,Ramgarh,Ranchi,Sahibganj,Seraikela Kharsawan,Simdega,West Singhbhum".split(","),
+ "Bihar": "Patna,Gaya,Bhagalpur,Muzaffarpur,Darbhanga,Purnia,Nalanda,Rohtas,Begusarai,Bhojpur,Samastipur,Saran,Vaishali".split(","),
+ "West Bengal": "Kolkata,Howrah,Hooghly,Paschim Bardhaman,Purba Bardhaman,North 24 Parganas,South 24 Parganas,Nadia,Murshidabad,Darjeeling,Purulia,Birbhum".split(","),
+ "Uttar Pradesh": "Lucknow,Kanpur Nagar,Varanasi,Prayagraj,Agra,Meerut,Ghaziabad,Gautam Buddha Nagar,Gorakhpur,Bareilly,Aligarh,Moradabad".split(","),
+ "Odisha": "Khordha,Cuttack,Puri,Sundargarh,Sambalpur,Ganjam,Balasore,Mayurbhanj,Angul,Jharsuguda".split(","),
+}
 STATUSES = ["Registered", "Technician Assigned", "On the Way", "In Progress", "Closed"]
 
 def db():
@@ -41,10 +44,12 @@ with sqlite3.connect(DB) as c:
       visit text default '', fix text default '', extra integer default 0, rating integer, feedback text, mood text);
     create table if not exists complaints(id integer primary key, ticket text, phone text, email text, kind text, detail text);
     """)
+    if "state" not in [r[1] for r in c.execute("pragma table_info(tickets)")]:
+        c.execute("alter table tickets add column state text")
 
 @app.context_processor
 def common():
-    return dict(SERVICES=SERVICES, TYPES=TYPES, CITIES=CITIES, STATUSES=STATUSES)
+    return dict(SERVICES=SERVICES, TYPES=TYPES, STATES=STATES, STATUSES=STATUSES)
 
 def valid_phone(p): return len(p) == 10 and p.isdigit() and p[0] in "6789"
 
@@ -57,11 +62,11 @@ def book():
     error = None
     f = request.form
     if request.method == "POST":
-        v = {k: f.get(k, "").strip()[:500] for k in ("name","phone","email","city","pin","address","service","type","problem","slot")}
+        v = {k: f.get(k, "").strip()[:500] for k in ("name","phone","email","state","city","address","service","type","problem","slot")}
         s = SERVICES.get(v["service"])
         if not all(v[k] for k in v if k != "email") or not s or v["type"] not in TYPES: error = "Saari zaroori details bharo."
         elif not valid_phone(v["phone"]): error = "10 digit ka sahi mobile number daalo."
-        elif CITIES.get(v["city"]) != v["pin"]: error = "Is city aur pin code par service available nahi hai."
+        elif v["city"] not in STATES.get(v["state"], []): error = "State aur city chuno."
         else:
             parts = [p for p in f.getlist("parts") if p in s[3]]
             v.update(code="FX" + secrets.token_hex(3).upper(), parts=", ".join(parts),
