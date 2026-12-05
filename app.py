@@ -19,11 +19,34 @@ SERVICES = {
 }
 TYPES = ["Service", "Repair", "Installation"]
 STATES = {
+ "Andhra Pradesh": "Visakhapatnam,Vizianagaram,Srikakulam,East Godavari,West Godavari,Krishna,Guntur,Prakasam,SPSR Nellore,Chittoor,Tirupati,YSR Kadapa,Anantapur,Kurnool,NTR".split(","),
+ "Arunachal Pradesh": "Tawang,West Kameng,East Kameng,Papum Pare,Lower Subansiri,Upper Subansiri,West Siang,East Siang,Upper Siang,Lower Dibang Valley,Lohit,Anjaw,Changlang,Tirap,Longding".split(","),
+ "Assam": "Kamrup Metropolitan,Kamrup,Dibrugarh,Jorhat,Sonitpur,Nagaon,Cachar,Barpeta,Dhubri,Goalpara,Golaghat,Sivasagar,Tinsukia,Nalbari,Karbi Anglong".split(","),
+ "Bihar": "Patna,Gaya,Bhagalpur,Muzaffarpur,Darbhanga,Purnia,Nalanda,Rohtas,Begusarai,Bhojpur,Samastipur,Saran,Vaishali,Madhubani,East Champaran".split(","),
+ "Chhattisgarh": "Raipur,Bilaspur,Durg,Korba,Raigarh,Rajnandgaon,Bastar,Surguja,Janjgir-Champa,Dhamtari,Mahasamund,Kanker,Koriya,Jashpur,Dantewada".split(","),
+ "Goa": "North Goa,South Goa,Kushavati".split(","),
+ "Gujarat": "Ahmedabad,Surat,Vadodara,Rajkot,Bhavnagar,Jamnagar,Junagadh,Gandhinagar,Kutch,Anand,Mehsana,Bharuch,Valsad,Navsari,Banaskantha".split(","),
+ "Haryana": "Gurugram,Faridabad,Panipat,Ambala,Hisar,Rohtak,Karnal,Sonipat,Yamunanagar,Panchkula,Bhiwani,Sirsa,Kurukshetra,Rewari,Jhajjar".split(","),
+ "Himachal Pradesh": "Shimla,Kangra,Mandi,Solan,Kullu,Hamirpur,Una,Bilaspur,Chamba,Sirmaur,Kinnaur,Lahaul and Spiti".split(","),
  "Jharkhand": "Bokaro,Chatra,Deoghar,Dhanbad,Dumka,East Singhbhum,Garhwa,Giridih,Godda,Gumla,Hazaribagh,Jamtara,Khunti,Koderma,Latehar,Lohardaga,Pakur,Palamu,Ramgarh,Ranchi,Sahibganj,Seraikela Kharsawan,Simdega,West Singhbhum".split(","),
- "Bihar": "Patna,Gaya,Bhagalpur,Muzaffarpur,Darbhanga,Purnia,Nalanda,Rohtas,Begusarai,Bhojpur,Samastipur,Saran,Vaishali".split(","),
- "West Bengal": "Kolkata,Howrah,Hooghly,Paschim Bardhaman,Purba Bardhaman,North 24 Parganas,South 24 Parganas,Nadia,Murshidabad,Darjeeling,Purulia,Birbhum".split(","),
- "Uttar Pradesh": "Lucknow,Kanpur Nagar,Varanasi,Prayagraj,Agra,Meerut,Ghaziabad,Gautam Buddha Nagar,Gorakhpur,Bareilly,Aligarh,Moradabad".split(","),
- "Odisha": "Khordha,Cuttack,Puri,Sundargarh,Sambalpur,Ganjam,Balasore,Mayurbhanj,Angul,Jharsuguda".split(","),
+ "Karnataka": "Bengaluru Urban,Bengaluru Rural,Mysuru,Dakshina Kannada,Belagavi,Dharwad,Kalaburagi,Ballari,Shivamogga,Tumakuru,Davanagere,Udupi,Hassan,Mandya,Vijayapura".split(","),
+ "Kerala": "Thiruvananthapuram,Kollam,Pathanamthitta,Alappuzha,Kottayam,Idukki,Ernakulam,Thrissur,Palakkad,Malappuram,Kozhikode,Wayanad,Kannur,Kasaragod".split(","),
+ "Madhya Pradesh": "Bhopal,Indore,Gwalior,Jabalpur,Ujjain,Sagar,Rewa,Satna,Ratlam,Dewas,Chhindwara,Vidisha,Shivpuri,Morena,Katni".split(","),
+ "Maharashtra": "Mumbai City,Mumbai Suburban,Pune,Nagpur,Thane,Nashik,Chhatrapati Sambhajinagar,Solapur,Kolhapur,Amravati,Nanded,Sangli,Satara,Jalgaon,Raigad".split(","),
+ "Manipur": "Imphal West,Imphal East,Bishnupur,Thoubal,Kakching,Churachandpur,Senapati,Ukhrul,Tamenglong,Chandel,Jiribam,Kangpokpi,Noney,Pherzawl,Tengnoupal".split(","),
+ "Meghalaya": "East Khasi Hills,West Khasi Hills,South West Khasi Hills,Eastern West Khasi Hills,Ri Bhoi,West Jaintia Hills,East Jaintia Hills,East Garo Hills,West Garo Hills,South Garo Hills,North Garo Hills,South West Garo Hills".split(","),
+ "Mizoram": "Aizawl,Lunglei,Champhai,Kolasib,Serchhip,Mamit,Lawngtlai,Siaha,Hnahthial,Khawzawl,Saitual".split(","),
+ "Nagaland": "Kohima,Dimapur,Mokokchung,Mon,Tuensang,Wokha,Zunheboto,Phek,Peren,Longleng,Kiphire,Noklak,Chumoukedima,Niuland,Tseminyu".split(","),
+ "Odisha": "Khordha,Cuttack,Puri,Sundargarh,Sambalpur,Ganjam,Balasore,Mayurbhanj,Angul,Jharsuguda,Bhadrak,Jajpur,Koraput,Bolangir,Kendujhar".split(","),
+ "Punjab": "Ludhiana,Amritsar,Jalandhar,Patiala,Bathinda,Sahibzada Ajit Singh Nagar,Hoshiarpur,Gurdaspur,Pathankot,Moga,Firozpur,Sangrur,Kapurthala,Rupnagar,Faridkot".split(","),
+ "Rajasthan": "Jaipur,Jodhpur,Udaipur,Kota,Ajmer,Bikaner,Alwar,Bharatpur,Bhilwara,Sikar,Pali,Sri Ganganagar,Chittorgarh,Barmer,Jaisalmer".split(","),
+ "Sikkim": "Gangtok,Mangan,Namchi,Gyalshing,Pakyong,Soreng".split(","),
+ "Tamil Nadu": "Chennai,Coimbatore,Madurai,Tiruchirappalli,Salem,Tirunelveli,Erode,Vellore,Thoothukudi,Thanjavur,Dindigul,Kanchipuram,Chengalpattu,Tiruppur,Kanniyakumari".split(","),
+ "Telangana": "Hyderabad,Rangareddy,Medchal-Malkajgiri,Hanumakonda,Warangal,Karimnagar,Nizamabad,Khammam,Nalgonda,Mahabubnagar,Adilabad,Sangareddy,Siddipet,Suryapet,Mancherial".split(","),
+ "Tripura": "West Tripura,South Tripura,North Tripura,Dhalai,Gomati,Khowai,Sepahijala,Unakoti".split(","),
+ "Uttar Pradesh": "Lucknow,Kanpur Nagar,Varanasi,Prayagraj,Agra,Meerut,Ghaziabad,Gautam Buddha Nagar,Gorakhpur,Bareilly,Aligarh,Moradabad,Jhansi,Ayodhya,Mathura".split(","),
+ "Uttarakhand": "Dehradun,Haridwar,Nainital,Udham Singh Nagar,Almora,Pauri Garhwal,Tehri Garhwal,Chamoli,Pithoragarh,Uttarkashi,Rudraprayag,Bageshwar,Champawat".split(","),
+ "West Bengal": "Kolkata,Howrah,Hooghly,Paschim Bardhaman,Purba Bardhaman,North 24 Parganas,South 24 Parganas,Nadia,Murshidabad,Darjeeling,Purulia,Birbhum,Malda,Jalpaiguri,Bankura".split(","),
 }
 STATUSES = ["Registered", "Technician Assigned", "On the Way", "In Progress", "Closed"]
 
@@ -64,9 +87,9 @@ def book():
     if request.method == "POST":
         v = {k: f.get(k, "").strip()[:500] for k in ("name","phone","email","state","city","address","service","type","problem","slot")}
         s = SERVICES.get(v["service"])
-        if not all(v[k] for k in v if k != "email") or not s or v["type"] not in TYPES: error = "Saari zaroori details bharo."
-        elif not valid_phone(v["phone"]): error = "10 digit ka sahi mobile number daalo."
-        elif v["city"] not in STATES.get(v["state"], []): error = "State aur city chuno."
+        if not all(v[k] for k in v if k != "email") or not s or v["type"] not in TYPES: error = "Please fill in all required details."
+        elif not valid_phone(v["phone"]): error = "Enter a valid 10-digit mobile number."
+        elif v["city"] not in STATES.get(v["state"], []): error = "Please select a state and city."
         else:
             parts = [p for p in f.getlist("parts") if p in s[3]]
             v.update(code="FX" + secrets.token_hex(3).upper(), parts=", ".join(parts),
@@ -100,21 +123,21 @@ def complaint():
     f = request.form
     phone, email, detail = f.get("phone","").strip(), f.get("email","").strip()[:100], f.get("detail","").strip()[:800]
     if not valid_phone(phone) or "@" not in email or not detail:
-        return redirect(url_for("home", msg="Complaint save nahi hui: sahi mobile, email aur detail daalo."))
+        return redirect(url_for("home", msg="Complaint not saved: enter a valid mobile number, email and details."))
     db().execute("insert into complaints(ticket,phone,email,kind,detail) values(?,?,?,?,?)",
                  (f.get("ticket","")[:20], phone, email, f.get("kind","")[:50], detail)); db().commit()
-    return redirect(url_for("home", msg="Aapki complaint register ho gayi."))
+    return redirect(url_for("home", msg="Your complaint has been registered."))
 
 @app.post("/assistant")
 def assistant():
     q = str((request.get_json(silent=True) or {}).get("q", ""))[:300]
     low = q.lower()
     key, conf = ml.service.predict(q)
-    if "track" in low: return jsonify(a="Menu mein Track kholo, ticket ID aur mobile number daalo.")
-    if "complaint" in low or "overcharg" in low: return jsonify(a="Right side ka Complaint button dabao.")
-    if not key or conf < 35: return jsonify(a="Appliance aur problem batao, jaise: AC thanda nahi kar raha.")
+    if "track" in low: return jsonify(a="Open Track in the menu and enter your ticket ID and mobile number.")
+    if "complaint" in low or "overcharg" in low: return jsonify(a="Click the Complaint button on the right side.")
+    if not key or conf < 35: return jsonify(a="Tell me the appliance and the problem, for example: AC not cooling.")
     name, _, p, _ = SERVICES[key]
-    return jsonify(a=f"Ye {name} ka kaam lag raha hai. Service ₹{p[0]}, Repair ₹{p[1]}, Installation ₹{p[2]}. Parts alag.", service=key)
+    return jsonify(a=f"Detected service: {name}. Service ₹{p[0]}, Repair ₹{p[1]}, Installation ₹{p[2]}. Parts are extra.", service=key)
 
 @app.post("/suggest")
 def suggest():
@@ -126,9 +149,9 @@ def suggest():
 def admin():
     pw = os.environ.get("ADMIN_PASSWORD")
     a = request.authorization
-    if not pw: return "Render mein ADMIN_PASSWORD environment variable set karo.", 403
+    if not pw: return "Set the ADMIN_PASSWORD environment variable in Render.", 403
     if not a or not secrets.compare_digest((a.password or "").encode(), pw.encode()):
-        return Response("Login chahiye", 401, {"WWW-Authenticate": 'Basic realm="admin"'})
+        return Response("Login required", 401, {"WWW-Authenticate": 'Basic realm="admin"'})
     if request.method == "POST":
         if urlparse(request.headers.get("Origin", "")).netloc != request.host: abort(403)
         f = request.form
