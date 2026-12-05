@@ -1,7 +1,0 @@
-{% extends "base.html" %}{% block content %}<form class="card"><h2>Repair or Replace Advisor</h2>
-{% if error %}<div class="note">{{ error }}</div>{% endif %}
-<label>Appliance</label><select name="service">{% for k in items %}<option value="{{ k }}" {% if request.args.service==k %}selected{% endif %}>{{ SERVICES[k][0] }}</option>{% endfor %}</select>
-<label>Age in years</label><input type="number" name="age" min="0" max="50" value="{{ request.args.age }}" required>
-<label>Quoted repair cost (₹)</label><input type="number" name="cost" min="0" max="1000000" value="{{ request.args.cost }}" required>
-<label>Breakdowns in the last year</label><input type="number" name="breakdowns" min="0" max="50" value="{{ request.args.breakdowns }}" required><button>Get Advice</button></form>
-{% if result %}<div class="card badge {{ 'Green' if result[0]=='Repair' else 'Red' if result[0]=='Replace' else 'Yellow' }}"><h2>{{ result[0] }}</h2><p>Replacement pressure: {{ result[1] }}/100</p>{% for w in result[2] %}<p>• {{ w }}</p>{% endfor %}<p><small>This is a rule-based estimate using sample prices. Ask a technician before deciding.</small></p></div>{% endif %}{% endblock %}
