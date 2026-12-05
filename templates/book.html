@@ -3,8 +3,8 @@
 <label>Naam</label><input name="name" value="{{ f.name }}" required>
 <label>Mobile</label><input name="phone" value="{{ f.phone }}" pattern="[6-9][0-9]{9}" required>
 <label>Email (optional)</label><input name="email" type="email" value="{{ f.email }}">
-<label>City</label><select name="city" id="city" required><option value="">City chuno</option>{% for c in CITIES %}<option data-pin="{{ CITIES[c] }}" {% if f.city==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
-<label>Pin code</label><input name="pin" value="{{ f.pin }}" maxlength="6" required><p id="av"></p>
+<label>State</label><select name="state" id="state" data-v="{{ f.state or request.args.state }}" required></select>
+<label>City / District</label><select name="city" id="city" data-v="{{ f.city or request.args.city }}" required></select>
 <label>Poora address</label><textarea name="address" required>{{ f.address }}</textarea>
 <label>Problem likho</label><textarea name="problem" id="problem" required>{{ f.problem }}</textarea><p id="ai"></p>
 <label>Appliance</label><select name="service" id="service">{% for k,s in SERVICES.items() %}<option value="{{ k }}" {% if pick==k %}selected{% endif %}>{{ s[0] }}</option>{% endfor %}</select>
@@ -13,12 +13,11 @@
 <label>Visit kab chahiye</label><input name="slot" type="datetime-local" value="{{ f.slot }}" required>
 <h3>Estimate: ₹<span id="total"></span></h3><div class="note">Extra service ya parts lene par additional charges lagenge.</div><button>Register Complaint</button></form>
 <script>
-const S={{ SERVICES|tojson }},T={{ TYPES|tojson }},el=i=>document.getElementById(i),pin=document.querySelector('[name=pin]');
+const S={{ SERVICES|tojson }},T={{ TYPES|tojson }},el=i=>document.getElementById(i);
 function total(){const s=S[el('service').value];let n=s[2][T.indexOf(el('type').value)];document.querySelectorAll('[name=parts]:checked').forEach(x=>n+=s[3][x.value]);el('total').textContent=n}
 function parts(){el('parts').innerHTML=Object.entries(S[el('service').value][3]).map(([n,v])=>`<p><label><input type="checkbox" name="parts" value="${n}" onchange="total()">${n} ₹${v}</label></p>`).join('');total()}
-function avail(){const o=el('city').selectedOptions[0];if(pin.value.length==6)el('av').textContent=o.dataset.pin==pin.value?'✅ Service available':'❌ Service available nahi';else el('av').textContent=''}
-el('service').onchange=parts;el('type').onchange=total;el('city').onchange=avail;pin.oninput=avail;
+el('service').onchange=parts;el('type').onchange=total;
 el('problem').onchange=async e=>{const r=await(await fetch('/suggest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:e.target.value})})).json();
 if(r.service&&r.conf>=35){el('service').value=r.service;parts();el('ai').textContent=`🤖 AI: ${S[r.service][0]} (${r.conf}%), priority ${r.priority}`}};
-parts();
+parts();places('state','city');
 </script>{% endblock %}
