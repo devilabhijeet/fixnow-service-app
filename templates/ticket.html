@@ -1,11 +1,11 @@
 {% extends "base.html" %}{% block content %}
-<form class="card"><h2>Ticket Track karo</h2><input name="code" placeholder="Ticket ID" value="{{ request.args.code }}" required><input name="phone" placeholder="Mobile number" value="{{ request.args.phone }}" required><button>Track</button></form>
+<form class="card"><h2>Track your ticket</h2><input name="code" placeholder="Ticket ID" value="{{ request.args.code }}" required><input name="phone" placeholder="Mobile number" value="{{ request.args.phone }}" required><button>Track</button></form>
 {% if t %}<div class="card"><h2>Ticket {{ t.code }}</h2><p>{{ SERVICES[t.service][0] }} · {{ t.type }} · Priority {{ t.priority }}</p><p>{{ t.problem }}</p>
 {% set now=STATUSES.index(t.status) %}{% for s in STATUSES %}<p class="{{ 'on' if loop.index0<=now else 'off' }}">{{ '●' if loop.index0<=now else '○' }} {{ s }}</p>{% endfor %}
-<p>Technician: {{ t.tech or 'Abhi assign nahi hua' }} {{ t.tech_phone }}</p><p>Aapka preferred time: {{ t.slot|replace('T',' ') }}</p>
-<p>Technician visit: {{ t.visit|replace('T',' ') or 'Confirm hona baaki' }}</p><p>Fix hone ka expected time: {{ t.fix|replace('T',' ') or 'Visit ke baad' }}</p>
-<p>Parts: {{ t.parts or 'None' }}</p><h3>Payable estimate: ₹{{ t.price+t.extra }}</h3>{% if t.extra %}<p>Isme extra charges ₹{{ t.extra }} shamil hain.</p>{% endif %}
-<div class="note">Additional service lene par aur charges lagenge. Ticket ID save kar lo.</div></div>
-{% if t.status=='Closed' %}<div class="card">{% if t.rating %}<p>Feedback mil gaya: {{ t.rating }}/5. Dhanyavaad!</p>{% else %}<form method="post" action="/feedback"><h3>Technician ka experience kaisa raha?</h3>
-<input type="hidden" name="code" value="{{ t.code }}"><input type="hidden" name="phone" value="{{ t.phone }}"><select name="rating">{% for n in [5,4,3,2,1] %}<option value="{{ n }}">{{ n }} ★</option>{% endfor %}</select><textarea name="feedback" placeholder="Apna experience likho"></textarea><button>Submit Feedback</button></form>{% endif %}</div>{% endif %}
-{% elif searched %}<div class="note">Ticket nahi mila. ID aur mobile number check karo.</div>{% endif %}{% endblock %}
+<p>Technician: {{ t.tech or 'Not assigned yet' }} {{ t.tech_phone }}</p><p>Your preferred time: {{ t.slot|replace('T',' ') }}</p>
+<p>Technician visit: {{ t.visit|replace('T',' ') or 'To be confirmed' }}</p><p>Expected fix time: {{ t.fix|replace('T',' ') or 'After the visit' }}</p>
+<p>Parts: {{ t.parts or 'None' }}</p><h3>Payable estimate: ₹{{ t.price+t.extra }}</h3>{% if t.extra %}<p>This includes extra charges of ₹{{ t.extra }}.</p>{% endif %}
+<div class="note">Additional services will cost extra. Please save your ticket ID.</div></div>
+{% if t.status=='Closed' %}<div class="card">{% if t.rating %}<p>Feedback received: {{ t.rating }}/5. Thank you!</p>{% else %}<form method="post" action="/feedback"><h3>How was your experience with the technician?</h3>
+<input type="hidden" name="code" value="{{ t.code }}"><input type="hidden" name="phone" value="{{ t.phone }}"><select name="rating">{% for n in [5,4,3,2,1] %}<option value="{{ n }}">{{ n }} ★</option>{% endfor %}</select><textarea name="feedback" placeholder="Describe your experience"></textarea><button>Submit Feedback</button></form>{% endif %}</div>{% endif %}
+{% elif searched %}<div class="note">Ticket not found. Check the ID and mobile number.</div>{% endif %}{% endblock %}
