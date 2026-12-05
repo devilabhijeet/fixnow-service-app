@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}<form class="card"><h2>Appliance Health Card</h2>
+<label>Mobile number</label><input name="phone" value="{{ request.args.phone }}" required>
+<label>Ticket IDs (separate with commas)</label><input name="codes" value="{{ request.args.codes }}" required><button>Show Health Card</button></form>
+{% for t,due in cards %}<div class="card"><h3>{{ SERVICES[t.service][1] }} {{ SERVICES[t.service][0] }}</h3><p>Ticket {{ t.code }} · {{ t.type }} · {{ t.status }}</p><p>{{ t.problem }}</p>
+{% if due %}<div class="badge {{ 'Red' if due[1] else 'Green' }}">{{ 'Service overdue since' if due[1] else 'Next service suggested on' }} {{ due[0] }}</div>{% else %}<p>The next service date appears after the ticket is closed.</p>{% endif %}</div>
+{% else %}{% if searched %}<div class="note">No matching tickets found.</div>{% endif %}{% endfor %}{% endblock %}
