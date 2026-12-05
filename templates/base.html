@@ -18,24 +18,24 @@ form.card.pop,.card.pop{margin:0}.pop{padding:18px;display:none;position:fixed;r
 <nav><b>⚡ FixNow</b><a href="/">Home</a><a href="/book">Book</a><a href="/track">Track</a></nav>
 <script>const STATES={{ STATES|tojson }};
 function places(a,b){const s=document.getElementById(a),c=document.getElementById(b),o=(l,h)=>[new Option(h,''),...l.map(x=>new Option(x,x))];
-s.replaceChildren(...o(Object.keys(STATES),'State chuno'));s.value=s.dataset.v||'';
-const f=()=>c.replaceChildren(...o(STATES[s.value]||[],'City chuno'));s.onchange=f;f();c.value=c.dataset.v||''}</script>
+s.replaceChildren(...o(Object.keys(STATES),'Select state'));s.value=s.dataset.v||'';
+const f=()=>c.replaceChildren(...o(STATES[s.value]||[],'Select city'));s.onchange=f;f();c.value=c.dataset.v||''}</script>
 <main>{% block content %}{% endblock %}</main>
 <button class="side" onclick="toggle('comp')">Complaint</button>
 <button class="fab" onclick="toggle('bot')">🎙️ Assistant</button>
 <form class="card pop" id="comp" method="post" action="/complaint"><h3>Complaint</h3>
 <select name="kind"><option>Overcharging</option><option>Technician behaviour</option><option>Other</option></select>
 <input name="ticket" placeholder="Ticket ID (optional)"><input name="phone" placeholder="Mobile number" pattern="[6-9][0-9]{9}" required>
-<input name="email" type="email" placeholder="Email ID" required><textarea name="detail" placeholder="Kya hua?" required></textarea><button>Submit</button></form>
-<div class="card pop" id="bot"><h3>FixNow Assistant</h3><div id="log">Namaste! Apni problem likho ya mic dabao.</div>
-<input id="q" placeholder="Yahan likho" onkeydown="if(event.key=='Enter')ask()"><button onclick="ask()">Send</button> <button onclick="mic()">🎤</button></div>
+<input name="email" type="email" placeholder="Email ID" required><textarea name="detail" placeholder="What happened?" required></textarea><button>Submit</button></form>
+<div class="card pop" id="bot"><h3>FixNow Assistant</h3><div id="log">Hello! Type your problem or tap the mic.</div>
+<input id="q" placeholder="Type here" onkeydown="if(event.key=='Enter')ask()"><button onclick="ask()">Send</button> <button onclick="mic()">🎤</button></div>
 <script>
 const $=i=>document.getElementById(i);
 function toggle(i){['comp','bot'].forEach(x=>$(x).classList.toggle('open',x==i&&!$(x).classList.contains('open')))}
 async function post(u,q){return (await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})})).json()}
 function line(t){const p=document.createElement('p');p.textContent=t;$('log').appendChild(p);return p}
-async function ask(){const q=$('q').value.trim();if(!q)return;$('q').value='';line('Aap: '+q);const r=await post('/assistant',q);const p=line(r.a);
-if(r.service){const a=document.createElement('a');a.href='/book?service='+r.service;a.textContent=' Book karo →';p.appendChild(a)}}
-function mic(){const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S)return line('Is browser mein voice support nahi hai.');
-const r=new S();r.lang='hi-IN';r.onresult=e=>{$('q').value=e.results[0][0].transcript;ask()};r.start()}
+async function ask(){const q=$('q').value.trim();if(!q)return;$('q').value='';line('You: '+q);const r=await post('/assistant',q);const p=line(r.a);
+if(r.service){const a=document.createElement('a');a.href='/book?service='+r.service;a.textContent=' Book now →';p.appendChild(a)}}
+function mic(){const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S)return line('Voice input is not supported in this browser.');
+const r=new S();r.lang='en-IN';r.onresult=e=>{$('q').value=e.results[0][0].transcript;ask()};r.start()}
 </script></body></html>
