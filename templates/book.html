@@ -6,7 +6,7 @@
 <label>State</label><select name="state" id="state" data-v="{{ f.state or request.args.state }}" required></select>
 <label>City / District</label><select name="city" id="city" data-v="{{ f.city or request.args.city }}" required></select>
 <label>Full address</label><textarea name="address" required>{{ f.address }}</textarea>
-<label>Describe the problem</label><textarea name="problem" id="problem" required>{{ f.problem }}</textarea><p id="ai"></p>
+<label>Describe the problem</label><textarea name="problem" id="problem" required>{{ f.problem }}</textarea><p id="ai"></p><div class="badge Red" id="warn" hidden></div>
 <label>Appliance</label><select name="service" id="service">{% for k,s in SERVICES.items() %}<option value="{{ k }}" {% if pick==k %}selected{% endif %}>{{ s[0] }}</option>{% endfor %}</select>
 <label>Work type</label><select name="type" id="type">{% for t in TYPES %}<option {% if (f.type or request.args.type)==t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
 <label>Parts (if needed)</label><div id="parts"></div>
@@ -18,6 +18,7 @@ function total(){const s=S[el('service').value];let n=s[2][T.indexOf(el('type').
 function parts(){el('parts').innerHTML=Object.entries(S[el('service').value][3]).map(([n,v])=>`<p><label><input type="checkbox" name="parts" value="${n}" onchange="total()">${n} ₹${v}</label></p>`).join('');total()}
 el('service').onchange=parts;el('type').onchange=total;
 el('problem').onchange=async e=>{const r=await(await fetch('/suggest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:e.target.value})})).json();
+el('warn').hidden=!r.warning;el('warn').textContent=r.warning?'⚠️ '+r.warning:'';
 if(r.service&&r.conf>=35){el('service').value=r.service;parts();el('ai').textContent=`🤖 AI: ${S[r.service][0]} (${r.conf}%), priority ${r.priority}`}};
 parts();places('state','city');
 </script>{% endblock %}
