@@ -1,7 +1,8 @@
 {% extends "base.html" %}{% block content %}
 <form class="card"><h2>Track your ticket</h2><input name="code" placeholder="Ticket ID" value="{{ request.args.code }}" required><input name="phone" placeholder="Mobile number" value="{{ request.args.phone }}" required><button>Track</button></form>
 {% if t %}<div class="card"><h2>Ticket {{ t.code }}</h2><p>{{ SERVICES[t.service][0] }} · {{ t.type }} · Priority {{ t.priority }}</p><p>{{ t.problem }}</p>
-{% set now=STATUSES.index(t.status) %}{% for s in STATUSES %}<p class="{{ 'on' if loop.index0<=now else 'off' }}">{{ '●' if loop.index0<=now else '○' }} {{ s }}</p>{% endfor %}
+{% set now=STATUSES.index(t.status) %}{% for s in STATUSES %}<p class="{{ 'on' if loop.index0<=now else 'off' }}">{{ '●' if loop.index0<=now else '○' }} {{ s }}{% if loop.index0<=now and times.get(s) %} <small>({{ times[s] }})</small>{% endif %}</p>{% endfor %}
+{% if t.status!='Closed' %}<p><small>This page refreshes automatically every 30 seconds.</small></p><script>setInterval(()=>{if(!document.querySelector('.pop.open'))location.reload()},30000)</script>{% endif %}
 <p>Technician: {{ t.tech or 'Not assigned yet' }} {{ t.tech_phone }}</p><p>Your preferred time: {{ t.slot|replace('T',' ') }}</p>
 <p>Technician visit: {{ t.visit|replace('T',' ') or 'To be confirmed' }}</p><p>Expected fix time: {{ t.fix|replace('T',' ') or 'After the visit' }}</p>
 <p>Parts: {{ t.parts or 'None' }}</p><h3>Payable estimate: ₹{{ t.price+t.extra }}</h3>{% if t.extra %}<p>This includes extra charges of ₹{{ t.extra }}.</p>{% endif %}
