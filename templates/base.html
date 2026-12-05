@@ -18,7 +18,7 @@ form.card.pop,.card.pop{margin:0}.pop{padding:18px;display:none;position:fixed;r
 <nav><b>⚡ FixNow</b><a href="/">Home</a><a href="/book">Book</a><a href="/track">Track</a><a href="/advisor">Repair or Replace</a><a href="/health">Health Card</a></nav>
 <script>const STATES={{ STATES|tojson }};
 function places(a,b){const s=document.getElementById(a),c=document.getElementById(b),o=(l,h)=>[new Option(h,''),...l.map(x=>new Option(x,x))];
-s.replaceChildren(...o(Object.keys(STATES),'Select state'));s.value=s.dataset.v||'';
+s.replaceChildren(...o(Object.keys(STATES),'Select state / UT'));s.value=s.dataset.v||'';
 const f=()=>c.replaceChildren(...o(STATES[s.value]||[],'Select city'));s.onchange=f;f();c.value=c.dataset.v||''}</script>
 <main>{% block content %}{% endblock %}</main>
 <button class="side" onclick="toggle('comp')">Complaint</button>
