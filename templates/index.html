@@ -1,11 +1,46 @@
 {% extends "base.html" %}{% block content %}
+{% set ART = {
+ "ac": '<rect x="35" y="25" width="130" height="45" rx="10"/><path d="M48 57h104M60 82q-8 10 0 20M100 82q-8 10 0 20M140 82q-8 10 0 20"/>',
+ "fridge": '<rect x="68" y="12" width="64" height="96" rx="9"/><path d="M68 48h64M80 26v12M80 60v20"/>',
+ "washing": '<rect x="62" y="14" width="76" height="92" rx="9"/><circle cx="100" cy="70" r="24"/><path d="M62 36h76M74 25h14M82 72q18-14 36 0"/>',
+ "tv": '<rect x="38" y="22" width="124" height="70" rx="7"/><path d="M80 106h40M100 92v14M88 42l28 15-28 15z"/>',
+ "ro": '<rect x="66" y="14" width="68" height="64" rx="10"/><path d="M80 30h40M100 78v8M82 94h36l-5 18H87zM100 42q-12 15 0 20q12-5 0-20"/>',
+ "geyser": '<rect x="68" y="12" width="64" height="76" rx="26"/><path d="M84 88v22M116 88v22M100 38q-18 20 0 30q18-10 0-30"/>',
+ "electric": '<circle cx="100" cy="52" r="34"/><path d="M106 28L86 56h14l-6 22 21-30h-14zM88 94h24M92 106h16"/>',
+ "plumbing": '<path d="M45 40h70q24 0 24 24v10h-22v-9q0-5-6-5H45zM80 40V22M64 22h32M128 86q-12 15 0 22q12-7 0-22"/>'} %}
+{% set BG = {"ac":"#0ea5e9,#2563eb","fridge":"#14b8a6,#0e7490","washing":"#8b5cf6,#4f46e5","tv":"#ec4899,#7c3aed","ro":"#06b6d4,#1d4ed8","geyser":"#f97316,#dc2626","electric":"#f59e0b,#d97706","plumbing":"#10b981,#047857"} %}
+<style>
+main{max-width:1140px}
+.top{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;padding:24px 0 48px}
+.top h1{font-size:clamp(34px,5vw,58px);line-height:1.12;letter-spacing:-1px}.top h1 span{background:linear-gradient(90deg,#38bdf8,#c084fc);-webkit-background-clip:text;color:transparent}
+.lead{color:#aab3d6;font-size:18px;margin:18px 0 26px}.pill{display:inline-block;border:1px solid #3b4a80;border-radius:30px;padding:6px 14px;font-size:14px;color:#9fd8ff;margin-bottom:18px}
+.top form.card{margin:0;background:linear-gradient(160deg,#1b2447,#121830);box-shadow:0 24px 60px #0008}.top form button{width:100%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center;margin-bottom:56px}.stats div{background:#121830;border-radius:16px;padding:18px;color:#aab3d6}.stats b{display:block;font-size:30px;color:#fff}
+.title{text-align:center;font-size:30px;margin:0 0 28px}
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:22px;align-items:start;margin-bottom:60px}
+.svc details{background:#141b33;border:1px solid #263056;border-radius:20px;overflow:hidden;transition:.25s}.svc details:hover{transform:translateY(-5px);border-color:#7c8cff;box-shadow:0 16px 36px #0007}
+.svc summary{list-style:none;font-size:16px}.svc summary::-webkit-details-marker{display:none}
+.pic{height:150px;position:relative}.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%}.pic img{object-fit:cover}
+.info{padding:16px 18px}.info b{font-size:19px;display:block}.info small{color:#aab3d6;display:flex;justify-content:space-between}
+.body{padding:0 18px 20px}.body li{display:flex;justify-content:space-between;border-bottom:1px solid #263056;padding:6px 0}.body ul{padding:0;margin:0 0 16px}.body button{width:100%}
+.cta{text-align:center;background:linear-gradient(120deg,#0369a1,#6d28d9);border-radius:24px;padding:40px 20px}.cta .btn{background:#fff;color:#1e1b4b;font-weight:700;margin-top:18px}
+@media(max-width:760px){.top{grid-template-columns:1fr}.stats{gap:8px}.stats div{padding:12px 4px;font-size:13px}}
+</style>
 {% if msg %}<div class="note">{{ msg }}</div>{% endif %}
-<div class="hero"><h1>Every home repair, in one click</h1><p>AI identifies the problem. Book a technician and track your ticket.</p><br><a class="btn" href="/book">Book Technician</a></div>
-<form class="card" action="/book"><h3>Choose your area</h3><label>State</label><select name="state" id="state" required></select>
-<label>City / District</label><select name="city" id="city" required></select><button>Book Service</button></form>
+<section class="top"><div><span class="pill">⚡ AI-assisted home service</span><h1>Home repairs made <span>fast and simple</span></h1>
+<p class="lead">Book a technician for your appliances, see the price estimate upfront and track your ticket online.</p><a class="btn" href="/book">Book Technician</a></div>
+<form class="card" action="/book"><h3>Find service in your area</h3><label>State</label><select name="state" id="state" required></select>
+<label>City / District</label><select name="city" id="city" required></select><button>Continue</button></form></section>
+<div class="stats"><div><b>{{ SERVICES|length }}</b>Services</div><div><b>{{ STATES|length }}</b>States</div><div><b>{{ TYPES|length }}</b>Work types</div></div>
+<h2 class="title">Our Services</h2>
+<div class="svc">{% for k,s in SERVICES.items() %}<details><summary>
+<div class="pic" style="background:linear-gradient(135deg,{{ BG[k] }})"><svg viewBox="0 0 200 120" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">{{ ART[k]|safe }}</svg>
+<img src="/static/{{ k }}.jpg" alt="{{ s[0] }}" onerror="this.remove()"></div>
+<div class="info"><b>{{ s[0] }}</b><small><span>From ₹{{ s[2]|min }}</span><span>View details ▾</span></small></div></summary>
+<form class="body" action="/book"><input type="hidden" name="service" value="{{ k }}"><select name="type">{% for t in TYPES %}<option value="{{ t }}">{{ t }}: ₹{{ s[2][loop.index0] }}</option>{% endfor %}</select>
+<b>Parts</b><ul>{% for n,v in s[3].items() %}<li><span>{{ n }}</span><span>₹{{ v }}</span></li>{% endfor %}</ul><button>Book Now</button></form></details>{% endfor %}</div>
+<h2 class="title">How It Works</h2>
+<div class="grid" style="margin-bottom:48px"><div class="card"><h3>1. Book</h3><p>Choose a service and describe the problem.</p></div><div class="card"><h3>2. Track</h3><p>See your technician and visit time on your ticket.</p></div><div class="card"><h3>3. Review</h3><p>Share feedback after your ticket is closed.</p></div></div>
+<div class="cta"><h2>Something not working at home?</h2><p>Register your request in a few steps.</p><a class="btn" href="/book">Get Started</a></div>
 <script>places('state','city')</script>
-<h3>Our Services</h3><div class="grid" style="align-items:start">{% for k,s in SERVICES.items() %}<details class="card"><summary>{{ s[1] }} {{ s[0] }}</summary>
-<form action="/book"><input type="hidden" name="service" value="{{ k }}"><select name="type">{% for t in TYPES %}<option value="{{ t }}">{{ t }}: ₹{{ s[2][loop.index0] }}</option>{% endfor %}</select>
-<p><b>Parts</b></p>{% for n,v in s[3].items() %}<p>{{ n }}: ₹{{ v }}</p>{% endfor %}<button>Book</button></form></details>{% endfor %}</div>
-<div class="grid"><div class="card">1. Book a service</div><div class="card">2. A technician is assigned</div><div class="card">3. Get it fixed and share feedback</div></div>
 {% endblock %}
