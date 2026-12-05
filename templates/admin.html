@@ -1,6 +1,7 @@
-{% extends "base.html" %}{% block content %}<h2>All Tickets</h2>
+{% extends "base.html" %}{% block content %}<h2>Technician Trust Scores</h2><div class="card">{% for k,v in scores.items() %}<p><b>{{ v[0] }}</b>: {% if v[1] %}{{ v[1].score }}/100 (jobs {{ v[1].jobs }}, late {{ v[1].late }}, complaints {{ v[1].complaints }}, red bills {{ v[1].red }}){% else %}No history yet{% endif %}</p>{% else %}<p>No technicians yet.</p>{% endfor %}</div>
+<h2>All Tickets</h2>
 {% for r in rows %}<form class="card" method="post"><b>{{ r.code }} · {{ r.name }} · {{ r.phone }}</b><p>{{ r.city }}, {{ r.state }}, {{ r.address }}</p><p>{{ SERVICES[r.service][0] }} / {{ r.type }} / {{ r.priority }}: {{ r.problem }}</p><p>Parts: {{ r.parts or '-' }} · ₹{{ r.price }} · Preferred {{ r.slot }}</p>
-{% if r.rating %}<p>Feedback {{ r.rating }}/5 (AI: {{ r.mood }}) {{ r.feedback }}</p>{% endif %}<input type="hidden" name="id" value="{{ r.id }}">
+{% if r.rating %}<p>Feedback {{ r.rating }}/5 (AI: {{ r.mood }}) {{ r.feedback }}</p>{% endif %}{% if r.extra %}{% set b=check_bill(r) %}<div class="badge {{ b[0] }}">Bill check: {{ b[0] }}</div>{% endif %}<input type="hidden" name="id" value="{{ r.id }}">
 <select name="status">{% for s in STATUSES %}<option {% if s==r.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
 <input name="tech" placeholder="Technician name" value="{{ r.tech }}"><input name="tech_phone" placeholder="Technician phone" value="{{ r.tech_phone }}">
 <label>Visit time</label><input type="datetime-local" name="visit" value="{{ r.visit }}"><label>Expected fix time</label><input type="datetime-local" name="fix" value="{{ r.fix }}"><label>Extra charges ₹</label><input type="number" min="0" name="extra" value="{{ r.extra }}"><button>Save</button></form>{% else %}<p>No tickets yet.</p>{% endfor %}
