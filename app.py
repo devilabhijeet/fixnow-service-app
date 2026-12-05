@@ -1,4 +1,5 @@
 import os, sqlite3, secrets
+from datetime import datetime, timezone, timedelta
 from urllib.parse import urlparse
 from flask import Flask, render_template, request, redirect, url_for, g, abort, jsonify, Response
 import ml
@@ -65,6 +66,7 @@ with sqlite3.connect(DB) as c:
       city text, pin text, address text, service text, type text, parts text, problem text, slot text,
       priority text, price integer, status text default 'Registered', tech text default '', tech_phone text default '',
       visit text default '', fix text default '', extra integer default 0, rating integer, feedback text, mood text);
+    create table if not exists history(ticket text, status text, at text);
     create table if not exists complaints(id integer primary key, ticket text, phone text, email text, kind text, detail text);
     """)
     if "state" not in [r[1] for r in c.execute("pragma table_info(tickets)")]:
@@ -73,6 +75,10 @@ with sqlite3.connect(DB) as c:
 @app.context_processor
 def common():
     return dict(SERVICES=SERVICES, TYPES=TYPES, STATES=STATES, STATUSES=STATUSES)
+
+def log(code, status):
+    now = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%d %b %Y, %I:%M %p")
+    db().execute("insert into history values(?,?,?)", (code, status, now))
 
 def valid_phone(p): return len(p) == 10 and p.isdigit() and p[0] in "6789"
 
@@ -95,7 +101,7 @@ def book():
             v.update(code="FX" + secrets.token_hex(3).upper(), parts=", ".join(parts),
                      price=s[2][TYPES.index(v["type"])] + sum(s[3][p] for p in parts),
                      priority=ml.urgency.predict(v["problem"])[0] or "Normal")
-            db().execute(f"insert into tickets({','.join(v)}) values({','.join(':'+k for k in v)})", v); db().commit()
+            db().execute(f"insert into tickets({','.join(v)}) values({','.join(':'+k for k in v)})", v); log(v["code"], "Registered"); db().commit()
             return redirect(url_for("ticket", code=v["code"], phone=v["phone"]))
     return render_template("book.html", error=error, f=f, pick=f.get("service") or request.args.get("service", "ac"))
 
@@ -106,7 +112,8 @@ def find(code, phone):
 def ticket():
     code, phone = request.args.get("code", ""), request.args.get("phone", "")
     t = find(code, phone) if code else None
-    return render_template("ticket.html", t=t, searched=bool(code))
+    times = dict(db().execute("select status, at from history where ticket=? order by rowid", (t["code"],)).fetchall()) if t else {}
+    return render_template("ticket.html", times=times, t=t, searched=bool(code))
 
 @app.post("/feedback")
 def feedback():
@@ -156,9 +163,14 @@ def admin():
         if urlparse(request.headers.get("Origin", "")).netloc != request.host: abort(403)
         f = request.form
         if f.get("status") not in STATUSES: abort(400)
+        old = db().execute("select * from tickets where id=?", (f.get("id", type=int),)).fetchone()
+        if not old: abort(404)
+        status, tech = f["status"], f.get("tech", "").strip()
+        if status == "Registered" and tech: status = "Technician Assigned"
         db().execute("update tickets set status=?,tech=?,tech_phone=?,visit=?,fix=?,extra=? where id=?",
-            (f["status"], f.get("tech",""), f.get("tech_phone",""), f.get("visit",""), f.get("fix",""),
-             max(f.get("extra", 0, type=int), 0), f.get("id", type=int))); db().commit()
+            (status, tech, f.get("tech_phone",""), f.get("visit",""), f.get("fix",""), max(f.get("extra", 0, type=int), 0), old["id"]))
+        if status != old["status"]: log(old["code"], status)
+        db().commit()
         return redirect(url_for("admin"))
     return render_template("admin.html", rows=db().execute("select * from tickets order by id desc").fetchall(),
         complaints=db().execute("select * from complaints order by id desc").fetchall())
